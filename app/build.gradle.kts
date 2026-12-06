@@ -146,6 +146,29 @@ dependencies {
     testRuntimeOnly(libs.junit.vintage.engine)
 }
 
+/**
+ * The Android runtime Robolectric runs the screenshot tests on (SDK 34, pinned in
+ * src/test/resources/robolectric.properties). Robolectric would download it itself, but from CI
+ * that download was refused by Maven Central (HTTP 429, too many requests) and failed every
+ * screenshot test. Fetched by Gradle instead — cached, retried — and handed over in offline mode.
+ * The version must match the one Robolectric pairs with SDK 34 (see its DefaultSdkProvider).
+ */
+val robolectricRuntime: Configuration by configurations.creating
+
+dependencies {
+    robolectricRuntime("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+}
+
 tasks.withType<Test> {
     useJUnitPlatform()
+    val runtime = robolectricRuntime
+    inputs.files(runtime)
+    jvmArgumentProviders.add(
+        CommandLineArgumentProvider {
+            listOf(
+                "-Drobolectric.offline=true",
+                "-Drobolectric.dependency.dir=${runtime.singleFile.parentFile.absolutePath}",
+            )
+        },
+    )
 }
