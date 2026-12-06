@@ -46,4 +46,16 @@ class HeatPaletteTest {
         assertThat(HeatPalette.resolve("gone", 0, 0)).isEqualTo(HeatPalette.RAINBOW)
         assertThat(HeatPalette.resolve(HeatPalette.CUSTOM_ID, blue, red).stops).containsExactly(blue, red).inOrder()
     }
+
+    @Test
+    fun `text colours are darkened until they read on white, dark ones left alone`() {
+        val navy = 0xFF1A237E.toInt()
+        assertThat(HeatPalette.readableOnLight(navy)).isEqualTo(navy)
+        val lime = 0xFF76FF03.toInt()
+        val fixed = HeatPalette.readableOnLight(lime)
+        assertThat(fixed).isNotEqualTo(lime)
+        // Still recognisably green: green channel dominant.
+        assertThat((fixed shr 8) and 0xFF).isGreaterThan((fixed shr 16) and 0xFF)
+        assertThat(fixed ushr 24).isEqualTo(0xFF)
+    }
 }

@@ -38,6 +38,7 @@ object ShareCardRenderer {
         val canvas = Canvas(bitmap)
         val heat = card.heat.coerceIn(0f, 1f)
         val current = card.palette.colorAt(heat)
+        val ink = HeatPalette.readableOnLight(current)
 
         // Background: white, warming towards the bottom in the current colour.
         canvas.drawRect(
@@ -51,29 +52,29 @@ object ShareCardRenderer {
         )
 
         // Header.
-        text(canvas, card.appName, 64f, size = 44f, color = current, bold = true)
-        text(canvas, card.periodLabel, 128f, size = 38f, color = MUTED)
+        text(canvas, card.appName, 56f, size = 44f, color = ink, bold = true)
+        text(canvas, card.periodLabel, 116f, size = 38f, color = MUTED)
 
         // The circle.
         val cx = WIDTH / 2f
-        val cy = 540f
-        val radius = 300f
-        val stroke = 50f
+        val cy = 480f
+        val radius = 262f
+        val stroke = 46f
         ring(canvas, card, cx, cy, radius, stroke, heat, current)
 
         // Text inside the circle.
-        val numberPaint = paint(150f, INK, bold = true)
+        val numberPaint = paint(140f, INK, bold = true)
         val maxWidth = radius * 1.55f
         val w = numberPaint.measureText(card.total)
         if (w > maxWidth) numberPaint.textSize *= maxWidth / w
         val numberTop = cy - numberPaint.textSize * 0.72f - if (card.ringNote != null) 24f else 0f
         text(canvas, card.total, numberTop, paint = numberPaint)
-        text(canvas, card.stepsWord, numberTop + numberPaint.textSize * 1.12f, size = 48f, color = current, bold = true)
-        card.ringNote?.let { text(canvas, it, numberTop + numberPaint.textSize * 1.12f + 64f, size = 36f, color = MUTED) }
+        text(canvas, card.stepsWord, numberTop + numberPaint.textSize * 1.12f, size = 46f, color = ink, bold = true)
+        card.ringNote?.let { text(canvas, it, numberTop + numberPaint.textSize * 1.12f + 62f, size = 34f, color = MUTED) }
 
         // Lines under the circle.
-        var y = cy + radius + stroke + 40f
-        text(canvas, card.headline, y, size = 52f, color = if (card.goalReached) current else INK, bold = true)
+        var y = cy + radius + stroke + 56f
+        text(canvas, card.headline, y, size = 50f, color = if (card.goalReached) ink else INK, bold = true)
         y += 76f
         card.details.forEach {
             text(canvas, it, y, size = 36f, color = MUTED)
@@ -81,7 +82,7 @@ object ShareCardRenderer {
         }
 
         // The small chart along the bottom.
-        bars(canvas, card, top = maxOf(y + 20f, 1090f), bottom = 1250f)
+        bars(canvas, card, top = maxOf(y + 24f, 1000f), bottom = 1290f)
         return bitmap
     }
 
@@ -96,10 +97,10 @@ object ShareCardRenderer {
         if (card.goalReached) {
             val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE
-                strokeWidth = stroke
-                color = withAlpha(current, 0.28f)
+                strokeWidth = stroke * 0.55f
+                color = withAlpha(current, 0.22f)
             }
-            canvas.drawCircle(cx, cy, radius + stroke, glow)
+            canvas.drawCircle(cx, cy, radius + stroke * 0.95f, glow)
         }
         val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE

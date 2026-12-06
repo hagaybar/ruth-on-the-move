@@ -82,9 +82,9 @@ fun HeatRing(
             )
             if (pulse > 0f) {
                 drawCircle(
-                    color = current.copy(alpha = pulse * 0.5f),
-                    radius = radius + stroke * 0.9f,
-                    style = Stroke(width = stroke * 0.8f),
+                    color = current.copy(alpha = pulse * 0.45f),
+                    radius = radius + stroke * 0.95f,
+                    style = Stroke(width = stroke * 0.55f),
                 )
             }
             drawCircle(track, radius = radius, style = Stroke(width = stroke))
@@ -123,5 +123,11 @@ fun HeatRing(
     }
 }
 
-/** The colour the ring is currently showing, for text drawn next to it. */
-fun heatColor(palette: HeatPalette, heat: Float): Color = Color(palette.colorAt(min(heat, 1f)))
+/**
+ * The colour the ring is currently showing, for text drawn next to it. On a light background a
+ * too-bright colour (lime, yellow) is darkened so the text stays readable.
+ */
+fun heatColor(palette: HeatPalette, heat: Float, lightBackground: Boolean): Color {
+    val c = palette.colorAt(min(heat, 1f))
+    return Color(if (lightBackground) HeatPalette.readableOnLight(c) else c)
+}

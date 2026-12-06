@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -145,7 +146,7 @@ private fun PeriodContent(state: StepsUiState, actions: HomeActions, animate: Bo
     val summary = state.summary
     val palette = state.settings.palette
     val goal = state.settings.goal
-    val accent = heatColor(palette, summary.heat)
+    val accent = heatColor(palette, summary.heat, lightBackground = MaterialTheme.colorScheme.background.luminance() > 0.5f)
 
     Column(
         Modifier

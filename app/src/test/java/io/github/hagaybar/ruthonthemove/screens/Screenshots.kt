@@ -1,10 +1,8 @@
 package io.github.hagaybar.ruthonthemove.screens
 
 import android.graphics.Bitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.captureToImage
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.hagaybar.ruthonthemove.data.Access
@@ -50,7 +48,7 @@ import java.util.Locale
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w400dp-h860dp-xhdpi")
 class Screenshots {
-    val compose = createComposeRule()
+    val compose = createAndroidComposeRule<ComponentActivity>()
 
     /**
      * Skips on Linux/ARM BEFORE the compose rule starts an activity (which is where native
@@ -81,7 +79,7 @@ class Screenshots {
         RuntimeEnvironment.setQualifiers("+iw-rIL-ldrtl")
     }
 
-    private fun weekStart() = if (Locale.getDefault().language == "iw") DayOfWeek.SUNDAY else DayOfWeek.MONDAY
+    private fun weekStart() = if (Locale.getDefault().language in setOf("iw", "he")) DayOfWeek.SUNDAY else DayOfWeek.MONDAY
 
     /** A plausible walking pattern, the same every run. */
     private fun dayValue(date: LocalDate): Long {
@@ -89,9 +87,10 @@ class Screenshots {
         return 3_000L + ((n * 7919L) % 9_000L) + if (n % 5 == 0L) 2_500L else 0L
     }
 
+    /** 5,710 steps by evening: on the way to the 8,000 goal, not there. */
     private val hours: List<Long> = listOf(
-        0, 0, 0, 0, 0, 0, 120, 640, 1100, 420, 380, 900,
-        1500, 700, 300, 260, 820, 1300, 1700, 600, 240, 90, 0, 0,
+        0, 0, 0, 0, 0, 0, 80, 410, 720, 260, 230, 560,
+        940, 430, 170, 150, 510, 690, 380, 130, 50, 0, 0, 0,
     ).map { it.toLong() }
 
     private fun state(kind: PeriodKind, settings: Settings = Settings(), todaySteps: Long? = null): StepsUiState {
@@ -121,7 +120,12 @@ class Screenshots {
     private fun screen(name: String, content: @androidx.compose.runtime.Composable () -> Unit) {
         compose.setContent { RuthTheme(dynamic = false) { content() } }
         compose.waitForIdle()
-        save(name, compose.onRoot().captureToImage().asAndroidBitmap())
+        // captureToImage() waits for a redraw that Robolectric's paused clock never delivers, so the
+        // window is drawn straight into a bitmap instead.
+        val view = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(android.graphics.Canvas(bitmap))
+        save(name, bitmap)
     }
 
     private fun card(name: String, state: StepsUiState) =

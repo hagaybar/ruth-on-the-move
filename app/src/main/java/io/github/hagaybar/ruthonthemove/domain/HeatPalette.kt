@@ -47,6 +47,23 @@ data class HeatPalette(val id: String, val stops: List<Int>) {
         fun resolve(id: String, customStart: Int, customEnd: Int): HeatPalette =
             if (id == CUSTOM_ID) custom(customStart, customEnd) else PRESETS.firstOrNull { it.id == id } ?: RAINBOW
 
+        /**
+         * [color] if it reads well as text on a light background, otherwise a darker shade of it.
+         * The hot ends of some palettes (lime, yellow) are bright enough to vanish on white.
+         */
+        fun readableOnLight(color: Int): Int {
+            fun lin(c: Int): Double = (c / 255.0).let { if (it <= 0.03928) it / 12.92 else Math.pow((it + 0.055) / 1.055, 2.4) }
+            val l = 0.2126 * lin((color shr 16) and 0xFF) + 0.7152 * lin((color shr 8) and 0xFF) + 0.0722 * lin(color and 0xFF)
+            // Contrast against white of at least ~3:1 (large text) means luminance <= ~0.30.
+            var c = color
+            var lum = l
+            while (lum > 0.30) {
+                c = lerp(c, 0xFF000000.toInt(), 0.12f)
+                lum = 0.2126 * lin((c shr 16) and 0xFF) + 0.7152 * lin((c shr 8) and 0xFF) + 0.0722 * lin(c and 0xFF)
+            }
+            return c
+        }
+
         /** Channel-by-channel blend of two ARGB colours. */
         fun lerp(from: Int, to: Int, t: Float): Int {
             fun ch(c: Int, shift: Int) = (c ushr shift) and 0xFF
