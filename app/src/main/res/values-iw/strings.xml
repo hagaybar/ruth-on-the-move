@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">רות בתנועה</string>
+
+    <string name="tab_day">יום</string>
+    <string name="tab_week">שבוע</string>
+    <string name="tab_month">חודש</string>
+
+    <string name="steps">צעדים</string>
+    <string name="of_goal">מתוך %1$s</string>
+    <string name="goal_reached">היעד הושג!</string>
+    <string name="percent_of_goal">%1$d%% מהיעד היומי</string>
+    <string name="average_per_day">%1$s צעדים ביום בממוצע</string>
+    <plurals name="goal_days">
+        <item quantity="one">היעד הושג ב-%1$d מתוך יום %2$d</item>
+        <item quantity="two">היעד הושג ב-%1$d מתוך %2$d ימים</item>
+        <item quantity="other">היעד הושג ב-%1$d מתוך %2$d ימים</item>
+    </plurals>
+    <string name="best_day">היום הטוב ביותר: %1$s · %2$s</string>
+    <string name="today">היום</string>
+    <string name="yesterday">אתמול</string>
+    <string name="this_week">השבוע</string>
+    <string name="this_month">החודש</string>
+    <string name="steps_per_hour">צעדים לפי שעה</string>
+    <string name="steps_per_day">צעדים לפי יום</string>
+    <string name="day_list_title">יום אחר יום</string>
+
+    <string name="action_share">שיתוף</string>
+    <string name="action_settings">הגדרות</string>
+    <string name="action_refresh">רענון</string>
+    <string name="action_previous">הקודם</string>
+    <string name="action_next">הבא</string>
+    <string name="action_today">חזרה להיום</string>
+    <string name="action_back">חזרה</string>
+
+    <string name="celebrate_title">היעד הושג! 🎉</string>
+    <string name="celebrate_body">%1$s צעדים היום. כל הכבוד!</string>
+
+    <string name="no_data_title">עדיין לא נמצאו צעדים</string>
+    <string name="no_data_body">האפליקציה מציגה את הצעדים שאפליקציה אחרת רושמת ב-Health Connect, למשל Google Fit,‏ Samsung Health,‏ Fitbit או אפליקציית הכושר של הטלפון. כדאי לוודא שאחת מהן סופרת צעדים ומורשית לשתף אותם עם Health Connect.</string>
+
+    <string name="hc_install_title">צריך את Health Connect</string>
+    <string name="hc_install_body">האפליקציה קוראת את הצעדים מ-Health Connect, מרכז נתוני הבריאות של אנדרואיד. יש להתקין או לעדכן אותו מחנות Play ולחזור לכאן.</string>
+    <string name="hc_install_button">להורדת Health Connect</string>
+    <string name="hc_unsupported_title">הטלפון הזה לא תומך ב-Health Connect</string>
+    <string name="hc_unsupported_body">Health Connect, שממנו האפליקציה קוראת את הצעדים, דורש אנדרואיד 9 ומעלה.</string>
+
+    <string name="permission_title">אישור גישה לצעדים</string>
+    <string name="permission_body">רות בתנועה רק קוראת את מספר הצעדים. היא לעולם לא משנה את הנתונים ולא שולחת אותם לשום מקום.</string>
+    <string name="permission_button">אישור</string>
+    <string name="permission_settings_button">פתיחת ההגדרות של Health Connect</string>
+
+    <string name="settings_title">הגדרות</string>
+    <string name="settings_goal">יעד יומי</string>
+    <string name="settings_goal_value">%1$s צעדים</string>
+    <string name="settings_colors">צבעי העיגול</string>
+    <string name="settings_colors_hint">העיגול מתחיל בצבע קריר ו\"מתחמם\" ככל שמתקרבים ליעד.</string>
+    <string name="palette_rainbow">קשת</string>
+    <string name="palette_sunset">שקיעה</string>
+    <string name="palette_ocean">ים</string>
+    <string name="palette_berry">פירות יער</string>
+    <string name="palette_custom">הצבעים שלי</string>
+    <string name="custom_start">צבע התחלה</string>
+    <string name="custom_end">צבע היעד</string>
+    <string name="settings_preview">תצוגה מקדימה</string>
+    <string name="settings_permissions">גישה ל-Health Connect</string>
+    <string name="settings_privacy">מדיניות פרטיות</string>
+    <string name="settings_version">גרסה %1$s</string>
+
+    <string name="share_chooser">שיתוף הצעדים</string>
+    <string name="share_text">%1$s צעדים · %2$s</string>
+    <string name="share_failed">לא הצלחנו ליצור את התמונה. כדאי לנסות שוב.</string>
+
+    <string name="privacy_title">מדיניות פרטיות</string>
+    <string name="privacy_body">רות בתנועה קוראת את מספר הצעדים מ-Health Connect, רק כדי להציג אותו לך בטלפון הזה וכדי ליצור את התמונות שבחרת לשתף.\n\n• היא קוראת צעדים בלבד. היא לא קוראת שום נתון בריאות אחר, ולעולם לא כותבת, משנה או מוחקת דבר ב-Health Connect.\n• הצעדים לא יוצאים מהטלפון, חוץ מאשר בתוך תמונה שבחרת בעצמך לשתף.\n• אין באפליקציה חשבון, פרסומות, מעקב סטטיסטי או גישה לאינטרנט בכלל.\n• ההגדרות (יעד יומי וצבעים) נשמרות רק בטלפון הזה.\n\nאפשר לבטל את הגישה בכל עת בהגדרות של Health Connect, או על ידי הסרת האפליקציה.\n\nשאלות: אפשר לפתוח issue בכתובת github.com/hagaybar/ruth-on-the-move</string>
+</resources>

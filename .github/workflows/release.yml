@@ -1,0 +1,80 @@
+name: Release
+
+# Pushing a tag vX.Y.Z builds a SIGNED release APK and publishes it on the GitHub Releases page,
+# where it can be downloaded straight to a phone. The tag must match versionName in
+# app/build.gradle.kts, and versionCode must be raised for every release (Android refuses to
+# install an update whose versionCode is not higher).
+#
+# Signing secrets (repository → Settings → Secrets and variables → Actions):
+#   RUTH_KEYSTORE_BASE64  the .jks keystore, base64-encoded
+#   RUTH_STORE_PASSWORD, RUTH_KEY_ALIAS, RUTH_KEY_PASSWORD
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Tag matches the app version
+        id: version
+        run: |
+          name=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          tag="${GITHUB_REF_NAME#v}"
+          echo "versionName=$name tag=$tag"
+          [ "$name" = "$tag" ] || { echo "::error::Tag v$tag does not match versionName $name"; exit 1; }
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: No test skipped
+        run: python3 .github/scripts/check_tests.py
+
+      - name: Build signed release APK
+        env:
+          RUTH_KEYSTORE_BASE64: ${{ secrets.RUTH_KEYSTORE_BASE64 }}
+          RUTH_STORE_PASSWORD: ${{ secrets.RUTH_STORE_PASSWORD }}
+          RUTH_KEY_ALIAS: ${{ secrets.RUTH_KEY_ALIAS }}
+          RUTH_KEY_PASSWORD: ${{ secrets.RUTH_KEY_PASSWORD }}
+        run: |
+          [ -n "$RUTH_KEYSTORE_BASE64" ] || { echo "::error::Signing secrets are not set"; exit 1; }
+          echo "$RUTH_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          RUTH_STORE_FILE="$RUNNER_TEMP/release.jks" ./gradlew :app:assembleRelease --stacktrace
+          rm -f "$RUNNER_TEMP/release.jks"
+
+      # An unsigned APK cannot be installed; fail here rather than publish one.
+      - name: Verify signature
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          [ -f "$apk" ] || { echo "::error::No signed APK (got: $(ls app/build/outputs/apk/release/))"; exit 1; }
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk"
+          cp "$apk" "RuthOnTheMove-${{ steps.version.outputs.name }}.apk"
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "RuthOnTheMove-${{ steps.version.outputs.name }}.apk" \
+            --title "Ruth on the Move ${{ steps.version.outputs.name }}" \
+            --notes-file .github/release-notes.md
