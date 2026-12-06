@@ -147,27 +147,39 @@ dependencies {
 }
 
 /**
- * The Android runtime Robolectric runs the screenshot tests on (SDK 34, pinned in
- * src/test/resources/robolectric.properties). Robolectric would download it itself, but from CI
- * that download was refused by Maven Central (HTTP 429, too many requests) and failed every
- * screenshot test. Fetched by Gradle instead — cached, retried — and handed over in offline mode.
- * The version must match the one Robolectric pairs with SDK 34 (see its DefaultSdkProvider).
+ * The Android runtimes Robolectric needs: SDK 34 to run the tests on (pinned in
+ * src/test/resources/robolectric.properties) and SDK 35, the newest it knows, which it always uses
+ * to read the app's resources. Robolectric would download them itself, but from CI that download
+ * was refused by Maven Central (HTTP 429, too many requests) and failed every screenshot test. So
+ * Gradle fetches them (cached, retried), copies them into one folder, and Robolectric runs offline
+ * against it. Versions must match Robolectric's own table (DefaultSdkProvider) for its version.
  */
-val robolectricRuntime: Configuration by configurations.creating
+// Two configurations, because within one Gradle would resolve the two versions of the same
+// artifact down to the newer.
+val robolectricSdk34: Configuration by configurations.creating
+val robolectricSdk35: Configuration by configurations.creating
 
 dependencies {
-    robolectricRuntime("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+    robolectricSdk34("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+    robolectricSdk35("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
+}
+
+val robolectricRuntimeDir = layout.buildDirectory.dir("robolectric-runtime")
+
+val syncRobolectricRuntime by tasks.registering(Sync::class) {
+    from(robolectricSdk34, robolectricSdk35)
+    into(robolectricRuntimeDir)
 }
 
 tasks.withType<Test> {
     useJUnitPlatform()
-    val runtime = robolectricRuntime
-    inputs.files(runtime)
+    dependsOn(syncRobolectricRuntime)
+    val dir = robolectricRuntimeDir
     jvmArgumentProviders.add(
         CommandLineArgumentProvider {
             listOf(
                 "-Drobolectric.offline=true",
-                "-Drobolectric.dependency.dir=${runtime.singleFile.parentFile.absolutePath}",
+                "-Drobolectric.dependency.dir=${dir.get().asFile.absolutePath}",
             )
         },
     )
